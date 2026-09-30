@@ -22,56 +22,50 @@ const problemSchema = new Schema(
       enum: AvailableDifficultylevel,
       required: true,
     },
-    tags: { 
-      type: [String], 
-      required: true 
+    tags: {
+      type: [String],
+      required: true
     },
-    user: { 
-      type: Schema.Types.ObjectId, 
-      ref: "User", 
-      required: true 
+    user: {
+      type: Schema.Types.ObjectId,
+      ref: "User",
+      required: true
     },
-
     examples: {
-      JAVASCRIPT: { 
-        type: languageExampleSchema, 
-        required: true 
-      },
-      PYTHON: { type: 
-        languageExampleSchema, 
-        required: true 
-      },
-      JAVA: { 
-        type: languageExampleSchema, 
-        required: true 
-      },
+        JAVASCRIPT: {
+            type: languageExampleSchema,
+            required: true
+        },
+        PYTHON: {
+            type: languageExampleSchema,
+            required: true
+        },
+        JAVA: {
+            type: languageExampleSchema,
+            required: true
+        },
     },
-
-    constraints: { 
-      type: String, 
-      required: true 
+    constraints: {
+      type: String,
+      required: true
     },
-    hints: { 
-      type: String 
-    },      
-    editorial: { 
-      type: String 
+    hints: {
+      type: String
     },
-
+    editorial: {
+      type: String
+    },
     testcases: [
       {
         input: { type: String, required: true },
         output: { type: String, required: true },
-        _id: false,
       },
     ],
-
     codeSnippets: {
       JAVASCRIPT: { type: String, required: true },
       PYTHON: { type: String, required: true },
       JAVA: { type: String, required: true },
     },
-
     referenceSolutions: {
       JAVASCRIPT: { type: String, required: true },
       PYTHON: { type: String, required: true },

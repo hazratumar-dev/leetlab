@@ -20,7 +20,7 @@ router
     .get(getSubmissionsForProblem)
 
 router
-    .route("/get-all-submission/:problemId")
+    .route("/get-all-submission-count/:problemId")
     .get(getAllTheSubmissionsForProblem)
 
 export default router;

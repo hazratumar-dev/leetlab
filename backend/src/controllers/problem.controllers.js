@@ -45,13 +45,11 @@ const getProblems = asyncHandler(async (req, res) => {
 
 const getProblemById = asyncHandler(async (req, res) => {
   const { problemId } = req.params;
-  console.log(problemId);
 
   const problem = await Problem.findById(problemId);
   if (!problem) {
     throw new ApiError(404, "project not found");
   }
-
 
   return res
     .status(200)
@@ -75,7 +73,6 @@ const createProblem = asyncHandler(async (req, res) => {
     throw new ApiError(403, "You are not allowed to create a problem");
   }
 
-  // Fixed: Loop through the referenceSolutions object using Object.entries
   for (const [language, solution] of Object.entries(referenceSolutions || {})) {
     const languageId = getJudge0LanguageId(language);
 

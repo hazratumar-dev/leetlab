@@ -12,10 +12,10 @@ export const usePlaylistStore = create((set, get) => ({
     try {
       set({ isLoading: true });
       const response = await axiosInstance.post(
-        "/playlist/create-problem",
+        "/playlist/create-playlist",
         playistData,
       );
-      console.log("response", response);
+
       set((state) => ({
         playlists: [...state.playlists, response.data.data.playlist],
       }));
@@ -50,9 +50,12 @@ export const usePlaylistStore = create((set, get) => ({
         `/playlist/playlist-details/${playlistId}`,
       );
 
-      set({ currentPlaylist: response.data.data.playlistDetails });
+      console.log("response: ", response);
+
+      set({ currentPlaylist: response.data.data.playlist });
     } catch (error) {
       toast.error("Failed to get playlist details");
+      console.log("Failed to get playlist details", error);
     } finally {
       set({ isLoading: false });
     }
@@ -62,18 +65,19 @@ export const usePlaylistStore = create((set, get) => ({
     try {
       set({ isLoading: true });
 
-      const response = await axiosInstance.post(
+      await axiosInstance.post(
         `/playlist/add-problem-to-playlist/${playlistId}`,
         { problemIds },
       );
 
       toast.success("Problems added to playlist successfully");
 
-      if (get().currentPlaylist._id === playlistId) {
+      if (get().currentPlaylist?._id === playlistId) {
         await get().getPlaylistDetails(playlistId);
       }
     } catch (error) {
       toast.error("Failed to add problems to playlist");
+      console.log("Failed to add problems to playlist", error.message);
     } finally {
       set({ isLoading: false });
     }

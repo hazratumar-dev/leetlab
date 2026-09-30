@@ -5,7 +5,7 @@ import { Bookmark, PencilIcon, Trash, TrashIcon, Plus } from "lucide-react";
 import { useAction } from "../store/useAction.js";
 import { usePlaylistStore } from "../store/usePlaylistStore.js";
 import CreatePlaylistModel from "../components/CreatePlaylistModel.jsx";
-
+import AddToPlaylist from "./AddToPlaylist.jsx";
 
 const ProblemTable = ({ problems }) => {
   const { authUser } = useAuthStore();
@@ -14,9 +14,11 @@ const ProblemTable = ({ problems }) => {
   const [difficulty, setDifficulty] = useState("ALL");
   const [selectedTag, setSelectedTag] = useState("ALL");
   const [currentPage, setCurrentPage] = useState(1);
+  const [selectedProblemId, setSelectedProblemId] = useState(null);
   const { createPlaylist } = usePlaylistStore();
   const [isCreateModalOpen, setIsCreateModalOpen] = useState(false);
-  const [isAddToPlaylistModelOpen, setIsAddToPlaylistModelOpen] = useState(false);
+  const [isAddToPlaylistModelOpen, setIsAddToPlaylistModelOpen] =
+    useState(false);
 
   const difficulties = ["easy", "medium", "hard"];
 
@@ -24,11 +26,14 @@ const ProblemTable = ({ problems }) => {
     onDeleteProblem(problemId);
   };
 
-    const handleAddToPlaylist = (problemId) => { };
+  const handleAddToPlaylist = (problemId) => {
+    setSelectedProblemId(problemId);
+    setIsAddToPlaylistModelOpen(true);
+  };
 
-    const handleCreatePlayist = async(data) => {
-        await createPlaylist(data)
-    }
+  const handleCreatePlayist = async (data) => {
+    await createPlaylist(data);
+  };
 
   const filteredProblem = useMemo(() => {
     return (problems || [])
@@ -229,12 +234,18 @@ const ProblemTable = ({ problems }) => {
         >
           next
         </button>
-          </div>
+      </div>
 
       <CreatePlaylistModel
-              isOpen={ isCreateModalOpen }
-          onClose={ () => setIsCreateModalOpen(false) }
-          onSubmit={handleCreatePlayist}
+        isOpen={isCreateModalOpen}
+        onClose={() => setIsCreateModalOpen(false)}
+        onSubmit={handleCreatePlayist}
+      />
+
+      <AddToPlaylist
+        isOpen={isAddToPlaylistModelOpen}
+        onClose={() => setIsAddToPlaylistModelOpen(false)}
+        problemIds={selectedProblemId}
       />
     </div>
   );

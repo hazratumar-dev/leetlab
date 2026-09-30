@@ -27,15 +27,6 @@ const generateAccessAndRefreshToken = async function (userId) {
 };
 
 const registerUser = asyncHandler(async (req, res) => {
-  // take the data
-  // validate the data
-  // check in the database
-  // validate then
-  // create the new user
-  // put the token in the emailVerificationToken and also the expiry
-  // save the user in the database
-  // send email to the user
-
   const { username, email, password } = req.body;
 
   const existingUser = await User.findOne({

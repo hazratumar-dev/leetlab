@@ -18,7 +18,7 @@ router
   .route("/create-problem")
   .post(verifyPermission(UserRoleEnum.ADMIN), createProblem);
 router.route("/get-problems").get(getProblems);
-router.route("/:problemId").get(getProblemById);
+router.route("/get-problem/:problemId").get(getProblemById);
 router
   .route("/update-problem/:problemId")
   .patch(verifyPermission(UserRoleEnum.ADMIN), updateProblem);
