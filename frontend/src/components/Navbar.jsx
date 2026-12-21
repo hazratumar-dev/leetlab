@@ -58,7 +58,7 @@ const Navbar = () => {
                   My Profile
                 </Link>
               </li>
-              {authUser.data.role === UserRoleEnum.ADMIN && (
+              {/* {authUser.data.role === UserRoleEnum.ADMIN && (
                 <li>
                   <Link
                     to="/add-problem"
@@ -68,7 +68,7 @@ const Navbar = () => {
                     Add Problem
                   </Link>
                 </li>
-              )}
+              )}*/}
               <li>
                 <LogoutButton className="hover:bg-primary hover:text-white">
                   <LogOut className="w-4 h-4 mr-2" />
