@@ -28,7 +28,7 @@ const App = () => {
   }
 
   return (
-    <div className="flex flex-col justify-center items-center">
+    <div className="w-full">
       <Toaster />
       <Routes>
         <Route path="/" element={<Layout />}>

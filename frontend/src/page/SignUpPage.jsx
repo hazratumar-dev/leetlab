@@ -86,7 +86,6 @@ const SignUpPage = () => {
               )}
             </div>
 
-            {/* Email */}
             <div className="form-control">
               <label className="label pb-1">
                 <span className="label-text font-medium">Email</span>
