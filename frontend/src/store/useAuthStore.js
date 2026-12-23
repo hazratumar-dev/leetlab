@@ -6,7 +6,7 @@ export const useAuthStore = create((set) => ({
   authUser: null,
   isSigninUp: false,
   isLoggingIn: false,
-  isCheckingAuth: false,
+  isCheckingAuth: true,
   isLoggingOut: false,
 
   checkAuth: async () => {
@@ -14,7 +14,7 @@ export const useAuthStore = create((set) => ({
 
     try {
       const res = await axiosInstance.get("/user/getMe");
-      set({ authUser: res.data.user });
+      set({ authUser: res.data });
     } catch (error) {
       set({ authUser: null });
     } finally {
