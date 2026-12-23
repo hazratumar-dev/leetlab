@@ -57,15 +57,10 @@ const App = () => {
           element={authUser ? <ProblemPage /> : <Navigate to={"/login"} />}
         />
 
+        {/* ✅ Admin-only routes */}
         <Route element={<AdminRoute />}>
-          <Route
-            path="add-problem"
-            element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
-          />
-          <Route
-            path="edit-problem/:problemId"
-            element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
-          />
+          <Route path="/add-problem" element={<AddProblem />} />
+          <Route path="/edit-problem/:problemId" element={<AddProblem />} />
         </Route>
       </Routes>
     </div>

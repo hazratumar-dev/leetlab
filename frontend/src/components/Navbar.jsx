@@ -10,10 +10,12 @@ const Navbar = () => {
   const { authUser } = useAuthStore();
   const [failedSrc, setFailedSrc] = useState(null);
 
-  // API response { data: {...} } ho ya direct user object, dono chalenge
-  const user = authUser?.data ?? authUser;
+  const user = authUser?.data?.user ?? authUser?.data ?? authUser;
+
   const showImage = user?.image && user.image !== failedSrc;
   const initial = user?.name?.trim().charAt(0).toUpperCase();
+
+  const isAdmin = user?.role === UserRoleEnum?.ADMIN || user?.role === "ADMIN";
 
   const avatar = (size) => (
     <div
@@ -114,7 +116,8 @@ const Navbar = () => {
               </Link>
             </li>
 
-            {user?.role === UserRoleEnum.ADMIN && (
+            {/* ✅ Sirf Admin ko Add Problem dikhega */}
+            {isAdmin && (
               <li>
                 <Link
                   to="/add-problem"
