@@ -15,7 +15,7 @@ const generateAccessAndRefreshToken = async function (userId) {
     const accessToken = user.generateAccessToken();
 
     user.refreshToken = refreshToken;
-    user.save({ validateBeforeSave: false });
+    await user.save({ validateBeforeSave: false });
 
     return { refreshToken, accessToken };
   } catch (error) {
@@ -53,7 +53,7 @@ const registerUser = asyncHandler(async (req, res) => {
 
   await user.save();
 
-  // here is the email sender code
+  //TODO
 
   const createdUser = await User.findById(user?._id).select(
     "-password -emailVerificationToken -refreshToken -emailVerificationExpiry"
@@ -84,21 +84,17 @@ const loginUser = asyncHandler(async (req, res) => {
     user._id
   );
 
-  const loggedInUser = await User.findById(user._id).select(
-    "-password -refreshToken -emailVerificationToken -emailVerificationExpiry"
-  );
-
   const option = {
     httpOnly: true,
     secure: true,
-    sameSite:"strict",
+    sameSite: "strict",
   };
 
   return res
-    .status(200)
+    .status(201)
     .cookie("accessToken", accessToken, option)
     .cookie("refreshToken", refreshToken, option)
-    .json(new ApiResponse(200, loggedInUser, "user logged in successfully"));
+    .json(new ApiResponse(201, { createdUser }, "user register successfully"));
 });
 
 const logOutUser = asyncHandler(async (req, res) => {
@@ -117,7 +113,7 @@ const logOutUser = asyncHandler(async (req, res) => {
   const options = {
     httpOnly: true,
     secure: true,
-    sameSite:"strict",
+    sameSite: "strict",
   };
 
   return res
