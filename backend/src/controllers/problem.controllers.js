@@ -209,14 +209,14 @@ const updateProblem = asyncHandler(async (req, res) => {
 });
 
 const deleteProblemById = asyncHandler(async (req, res) => {
+  if (req.user.role !== UserRoleEnum.ADMIN) {
+    throw new ApiError(403, "You are not allowed to delete a problem");
+  }
   const { problemId } = req.params;
-
   const deletedProblem = await Problem.findByIdAndDelete(problemId);
-
   if (!deletedProblem) {
     throw new ApiError(404, "problem not found");
   }
-
   return res
     .status(200)
     .json(new ApiResponse(200, {}, "problem deleted successfully"));
