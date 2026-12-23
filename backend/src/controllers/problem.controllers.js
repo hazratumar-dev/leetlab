@@ -226,7 +226,7 @@ const getSolvedProblem = asyncHandler(async (req, res) => {
   const problems = await Problem.aggregate([
     {
       $lookup: {
-        from: "problemSolved",
+        from: "problemsolveds",
         localField: "_id",
         foreignField: "problemId",
         as: "solvedBy",
@@ -243,7 +243,7 @@ const getSolvedProblem = asyncHandler(async (req, res) => {
           $filter: {
             input: "$solvedBy",
             as: "solve",
-            cond: { $eq: ["$$solved.userId", req.user._id] },
+            cond: { $eq: ["$$solve.userId", req.user._id] },
           },
         },
       },
