@@ -19,7 +19,7 @@ const App = () => {
     checkAuth();
   }, [checkAuth]);
 
-  if (isCheckingAuth) {
+  if (isCheckingAuth && !authUser) {
     return (
       <div className="flex items-center justify-center h-screen">
         <Loader className="size-10 animate-spin" />
@@ -34,34 +34,32 @@ const App = () => {
         <Route path="/" element={<Layout />}>
           <Route
             index
-            element={authUser ? <HomePage /> : <Navigate to="/login" replace />}
+            element={authUser ? <HomePage /> : <Navigate to={"/login"} />}
           />
         </Route>
 
         <Route
           path="/login"
-          element={!authUser ? <LoginPage /> : <Navigate to="/" replace />}
+          element={!authUser ? <LoginPage /> : <Navigate to={"/"} />}
         />
         <Route
           path="/signup"
-          element={!authUser ? <SignUpPage /> : <Navigate to="/" replace />}
+          element={!authUser ? <SignUpPage /> : <Navigate to={"/"} />}
         />
 
         <Route
           path="/problems/:problemId"
-          element={
-            authUser ? <ProblemPage /> : <Navigate to="/login" replace />
-          }
+          element={authUser ? <ProblemPage /> : <Navigate to={"/login"} />}
         />
 
         <Route element={<AdminRoute />}>
           <Route
             path="add-problem"
-            element={authUser ? <AddProblem /> : <Navigate to="/" replace />}
+            element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
           />
           <Route
             path="edit-problem/:problemId"
-            element={authUser ? <AddProblem /> : <Navigate to="/" replace />}
+            element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
           />
         </Route>
       </Routes>
