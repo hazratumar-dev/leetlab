@@ -4,7 +4,6 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Link } from "react-router-dom";
 import { Code, Eye, EyeOff, Loader2, Lock, Mail, User } from "lucide-react";
 import { z } from "zod";
-import { useNavigate } from "react-router-dom";
 import { useAuthStore } from "../store/useAuthStore";
 import AuthImagePattern from "../components/AuthImagePattern";
 
@@ -16,7 +15,6 @@ const signSchema = z.object({
 
 const SignUpPage = () => {
   const [showPassword, setShowPassword] = useState(false);
-  const navigate = useNavigate();
   const { signUp, isSigninUp } = useAuthStore();
 
   const {
@@ -30,7 +28,6 @@ const SignUpPage = () => {
   const onSubmit = async (data) => {
     try {
       await signUp(data);
-      navigate("/");
     } catch (error) {
       console.error("sign up failed ", error);
     }
