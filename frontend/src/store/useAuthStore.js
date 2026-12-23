@@ -6,7 +6,7 @@ export const useAuthStore = create((set) => ({
   authUser: null,
   isSigninUp: false,
   isLoggingIn: false,
-  isCheckingAuth: false,
+  isCheckingAuth: true,
   isLoggingOut: false,
 
   checkAuth: async () => {
@@ -14,7 +14,8 @@ export const useAuthStore = create((set) => ({
 
     try {
       const res = await axiosInstance.get("/user/getMe");
-      set({ authUser: res.data.user });
+      const user = res.data?.data ?? res.data?.user ?? null;
+      set({ authUser: user });
     } catch (error) {
       set({ authUser: null });
     } finally {
@@ -26,11 +27,13 @@ export const useAuthStore = create((set) => ({
     set({ isSigninUp: true });
     try {
       const res = await axiosInstance.post("/user/register", data);
-      set({ authUser: res.data.user });
-      toast.success(res.data.message);
+      const user =
+        res.data?.data?.user ?? res.data?.data ?? res.data?.user ?? null;
+      set({ authUser: user });
+      toast.success(res.data?.message || "Account created");
     } catch (error) {
       console.error("error signin up", error);
-      toast.error("error signin up");
+      toast.error(error?.response?.data?.message || "error signin up");
     } finally {
       set({ isSigninUp: false });
     }
@@ -41,25 +44,27 @@ export const useAuthStore = create((set) => ({
 
     try {
       const res = await axiosInstance.post("/user/login", data);
-      set({ authUser: res.data });
-      toast.success(res.data.message);
+      const user =
+        res.data?.data?.user ?? res.data?.data ?? res.data?.user ?? null;
+      set({ authUser: user });
+      toast.success(res.data?.message || "Logged in");
     } catch (error) {
       console.log("Error logging in", error);
-      toast.error("Error logging in");
+      toast.error(error?.response?.data?.message || "Error logging in");
     } finally {
       set({ isLoggingIn: false });
     }
   },
 
   logout: async () => {
+    set({ isLoggingOut: true });
     try {
       await axiosInstance.post("/user/logout");
-      set({ authUser: null });
       toast.success("logout successfully");
     } catch (error) {
       toast.error("Error logging out");
     } finally {
-      set({ authUser: null });
+      set({ authUser: null, isLoggingOut: false });
     }
   },
 }));
