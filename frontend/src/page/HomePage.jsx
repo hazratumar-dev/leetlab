@@ -20,22 +20,33 @@ const HomePage = () => {
   // }
 
   return (
-    <div className="min-h-screen flex flex-col items-center mt-14 px-4">
-      <div className="absolute top-16 left-0 w-1/3 h-1/3 bg-primary opacity-30 blur-3xl rounded-md bottom-9"></div>
-      <h1 className="text-4xl font-extrabold z-10 text-center">
-        Welcome to <span className="text-primary">LeetLab</span>
-      </h1>
+    <div className="relative isolate flex min-h-screen flex-col items-center px-4 pb-16">
+      {/* Background: halka grid aur upar center mein glow */}
+      <div className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[420px] bg-[linear-gradient(to_right,rgba(255,255,255,0.05)_1px,transparent_1px),linear-gradient(to_bottom,rgba(255,255,255,0.05)_1px,transparent_1px)] bg-[size:40px_40px] [mask-image:radial-gradient(ellipse_at_top,black,transparent_70%)]" />
+      <div className="pointer-events-none absolute left-1/2 top-0 -z-10 h-64 w-full max-w-xl -translate-x-1/2 rounded-full bg-primary/20 blur-3xl" />
 
-      <p className="mt-4 text-center text-lg font-semibold text-gray-500 dark:text-gray-400 z-10">
-        A Platform Inspired by Leetcode which helps you to prepare for coding
-        interviews and helps you to improve your coding skills by solving coding
-        problems
-      </p>
+      <header className="flex max-w-4xl flex-col items-center pt-16 pb-4 text-center">
+        <span className="mb-5 rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs font-medium text-neutral-300">
+          Coding interview practice
+        </span>
+
+        <h1 className="bg-gradient-to-b from-white to-neutral-400 bg-clip-text pb-2 text-5xl font-bold tracking-tight text-transparent sm:text-7xl">
+          Welcome to{" "}
+          <span className="bg-gradient-to-r from-indigo-400 via-violet-400 to-fuchsia-400 bg-clip-text text-transparent">
+            LeetLab
+          </span>
+        </h1>
+
+        <p className="max-w-2xl mt-5 text-lg leading-8 text-neutral-300 sm:text-xl">
+          A platform inspired by LeetCode that helps you prepare for coding
+          interviews and improve your skills by solving coding problems.
+        </p>
+      </header>
 
       {problems.length > 0 ? (
         <ProblemTable problems={problems} />
       ) : (
-        <p className="mt-10 text-center text-lg font-semibold text-gray-500 dark:text-gray-400 z-10 border border-primary px-4 py-2 rounded-md border-dashed">
+        <p className="mt-10 w-full max-w-5xl rounded-xl border border-dashed border-white/15 bg-white/[0.02] px-4 py-12 text-center text-sm font-medium text-neutral-400">
           No problems found
         </p>
       )}

@@ -36,10 +36,11 @@ const ProblemPage = () => {
     getSubmissionForProblem,
     getSubmissionCountForProblem,
     submissionCount,
+    successRate,
   } = useSubmissionStore();
   const [code, setCode] = useState("");
   const [activeTab, setActiveTab] = useState("description");
-  const [selectedLanguage, setSelectedLanguage] = useState("javascript");
+  const [selectedLanguage, setSelectedLanguage] = useState("JAVASCRIPT");
   const [isBookmarked, setIsBookmarked] = useState(false);
   const [testCases, setTestCases] = useState([]);
 
@@ -53,14 +54,14 @@ const ProblemPage = () => {
       setCode(
         problem.data.codeSnippets?.[selectedLanguage] ||
           submission?.sourceCode ||
-          "",
+          ""
       );
 
       setTestCases(
         problem.data.testcases?.map((testcase) => ({
           input: testcase.input,
           output: testcase.output,
-        })) || [],
+        })) || []
       );
     }
   }, [problem, selectedLanguage]);
@@ -120,7 +121,7 @@ const ProblemPage = () => {
                         </div>
                       )}
                     </div>
-                  ),
+                  )
                 )}
               </>
             )}
@@ -185,7 +186,7 @@ const ProblemPage = () => {
       const languageId = getLanguageId(selectedLanguage);
       const stdin = problem.data.testcases.map((testcase) => testcase.input);
       const expectedOutPut = problem.data.testcases.map(
-        (testcase) => testcase.output,
+        (testcase) => testcase.output
       );
 
       executeCode(code, languageId, stdin, expectedOutPut, problemId);
@@ -219,7 +220,11 @@ const ProblemPage = () => {
               <span>{submissionCount} Submissions</span>
               <span className="text-base-content/30">•</span>
               <ThumbsUp className="w-4 h-4" />
-              <span>95% Success Rate</span>
+              <span>
+                {successRate == null
+                  ? "No submissions yet"
+                  : `${successRate}% Success Rate`}
+              </span>
             </div>
           </div>
         </div>
@@ -332,7 +337,11 @@ const ProblemPage = () => {
                     {!isExecuting && <Play className="w-4 h-4" />}
                     Run Code
                   </button>
-                  <button className="btn btn-success gap-2">
+                  <button
+                    className="btn btn-success gap-2"
+                    onClick={handleRunCode}
+                    disabled={isExecuting}
+                  >
                     Submit Solution
                   </button>
                 </div>

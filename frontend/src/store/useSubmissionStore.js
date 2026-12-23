@@ -7,6 +7,7 @@ export const useSubmissionStore = create((set) => ({
   submissions: [],
   submission: null,
   submissionCount: null,
+  successRate: null,
 
   getAllSubmissions: async () => {
     try {
@@ -26,7 +27,7 @@ export const useSubmissionStore = create((set) => ({
     try {
       set({ isLoading: true });
       const response = await axiosInstance.get(
-        `/submission/submissions/${problemId}`,
+        `/submission/submissions/${problemId}`
       );
       console.log("response: ", response);
       set({ submission: response.data.data.submission });
@@ -40,12 +41,14 @@ export const useSubmissionStore = create((set) => ({
 
   getSubmissionCountForProblem: async (problemId) => {
     try {
-      set({ isLoading: true });
+      set({ isLoading: true, submissionCount: null, successRate: null });
       const response = await axiosInstance.get(
-        `/submission/get-all-submission-count/${problemId}`,
+        `/submission/get-all-submission-count/${problemId}`
       );
-      set({ submissionCount: response.data.data.count });
-      toast.success(response.data.success);
+      set({
+        submissionCount: response.data.data.count,
+        successRate: response.data.data.successRate,
+      });
     } catch (error) {
       toast.error("error getting submission count");
     } finally {

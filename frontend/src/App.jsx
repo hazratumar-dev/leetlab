@@ -57,6 +57,10 @@ const App = () => {
             path="add-problem"
             element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
           />
+          <Route
+            path="edit-problem/:problemId"
+            element={authUser ? <AddProblem /> : <Navigate to={"/"} />}
+          />
         </Route>
       </Routes>
     </div>

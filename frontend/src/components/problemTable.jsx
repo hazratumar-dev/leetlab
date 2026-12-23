@@ -38,13 +38,13 @@ const ProblemTable = ({ problems }) => {
   const filteredProblem = useMemo(() => {
     return (problems || [])
       .filter((problem) =>
-        problem.title.toLowerCase().includes(search.toLowerCase()),
+        problem.title.toLowerCase().includes(search.toLowerCase())
       )
       .filter((problem) =>
-        difficulty === "ALL" ? true : problem.difficulty === difficulty,
+        difficulty === "ALL" ? true : problem.difficulty === difficulty
       )
       .filter((problem) =>
-        selectedTag === "ALL" ? true : problem.tags.includes(selectedTag),
+        selectedTag === "ALL" ? true : problem.tags.includes(selectedTag)
       );
   }, [problems, search, difficulty, selectedTag]);
 
@@ -54,7 +54,7 @@ const ProblemTable = ({ problems }) => {
   const paginatedProblem = useMemo(() => {
     return filteredProblem.slice(
       (currentPage - 1) * itemsPerPage,
-      currentPage * itemsPerPage,
+      currentPage * itemsPerPage
     );
   }, [filteredProblem, currentPage]);
 
@@ -130,7 +130,7 @@ const ProblemTable = ({ problems }) => {
             {paginatedProblem.length > 0 ? (
               paginatedProblem.map((problem) => {
                 const isSolved = problem.solvedBy.some(
-                  (user) => user.userId === authUser?._id,
+                  (user) => user.userId === (authUser?.data ?? authUser)?._id
                 );
                 return (
                   <tr key={problem._id}>
@@ -185,9 +185,12 @@ const ProblemTable = ({ problems }) => {
                             >
                               <TrashIcon className="w-4 h-4 text-white" />
                             </button>
-                            <button disabled className="btn btn-sm btn-warning">
+                            <Link
+                              to={`/edit-problem/${problem._id}`}
+                              className="btn btn-sm btn-warning"
+                            >
                               <PencilIcon className="w-4 h-4 text-white" />
-                            </button>
+                            </Link>
                           </div>
                         )}
                         <button

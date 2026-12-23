@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { useForm, useFieldArray, Controller } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
@@ -15,7 +15,7 @@ import {
 import Editor from "@monaco-editor/react";
 import { axiosInstance } from "../lib/axios.js";
 import toast from "react-hot-toast";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, useParams } from "react-router-dom";
 
 const problemSchema = z.object({
   title: z.string().min(3, "Title must be at least 3 characters"),
@@ -30,7 +30,7 @@ const problemSchema = z.object({
       z.object({
         input: z.string().min(1, "Input is required"),
         output: z.string().min(1, "Output is required"),
-      }),
+      })
     )
     .min(1, "At least one test case is required"),
   examples: z.object({
@@ -175,13 +175,13 @@ const sampleStringProblem = {
     console.log(isPalindrome(input.endsWith('\\n') ? input.slice(0, -1) : input));`,
 
     PYTHON: `class Solution:
-        def isPalindrome(self, s: str) -> bool:
-            filtered = [c.lower() for c in s if c.isalnum()]
-            return filtered == filtered[::-1]
+    def isPalindrome(self, s: str) -> bool:
+        filtered = [c.lower() for c in s if c.isalnum()]
+        return filtered == filtered[::-1]
 
-    import sys
-    s = sys.stdin.readline().rstrip('\\n')
-    print(str(Solution().isPalindrome(s)).lower())`,
+import sys
+s = sys.stdin.readline().rstrip('\\n')
+print(str(Solution().isPalindrome(s)).lower())`,
 
     JAVA: `import java.util.Scanner;
     class Main {
@@ -206,6 +206,10 @@ const sampleStringProblem = {
 const CreateProblemForm = () => {
   const [sampleType, setSampleType] = useState("DP");
   const navigation = useNavigate();
+  // URL mein problemId ho to edit mode, warna naya problem
+  const { problemId } = useParams();
+  const isEditMode = Boolean(problemId);
+  const [isFetching, setIsFetching] = useState(isEditMode);
   const {
     register,
     control,
@@ -263,18 +267,49 @@ const CreateProblemForm = () => {
 
   const [isLoading, setIsLoading] = useState(false);
 
+  // Edit mode mein purana data form mein bharo
+  useEffect(() => {
+    if (!problemId) return;
+
+    const fetchProblem = async () => {
+      try {
+        const response = await axiosInstance.get(
+          `/problems/get-problem/${problemId}`
+        );
+        const problem = response.data.data;
+        reset({
+          ...problem,
+          hints: problem.hints ?? "",
+          editorial: problem.editorial ?? "",
+        });
+        setIsFetching(false);
+      } catch (error) {
+        console.log(error);
+        toast.error("Error loading problem");
+        navigation("/");
+      }
+    };
+
+    fetchProblem();
+  }, [problemId, reset, navigation]);
+
   const onSubmit = async (value) => {
     try {
       setIsLoading(true);
-      const response = await axiosInstance.post(
-        "/problems/create-problem",
-        value,
-      );
-      toast.success(response.data.message || "Problem created successfully");
+      const response = isEditMode
+        ? await axiosInstance.patch(
+            `/problems/update-problem/${problemId}`,
+            value
+          )
+        : await axiosInstance.post("/problems/create-problem", value);
+      toast.success(response.data.message || "Problem saved successfully");
       navigation("/");
     } catch (error) {
       console.log(error);
-      toast.error("Error creating problem");
+      toast.error(
+        error.response?.data?.message ||
+          (isEditMode ? "Error updating problem" : "Error creating problem")
+      );
     } finally {
       setIsLoading(false);
     }
@@ -287,6 +322,14 @@ const CreateProblemForm = () => {
     reset(sampleData);
   };
 
+  if (isFetching) {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <span className="loading loading-spinner loading-lg text-primary"></span>
+      </div>
+    );
+  }
+
   return (
     <div className="container mx-auto py-8 px-4 max-w-7xl">
       <div className="card bg-base-100 shadow-xl">
@@ -294,10 +337,14 @@ const CreateProblemForm = () => {
           <div className="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 md:mb-8 pb-4 border-b">
             <h2 className="card-title text-2xl md:text-3xl flex items-center gap-3">
               <FileText className="w-6 h-6 md:w-8 md:h-8 text-primary" />
-              Create Problem
+              {isEditMode ? "Edit Problem" : "Create Problem"}
             </h2>
 
-            <div className="flex flex-col md:flex-row gap-3 mt-4 md:mt-0">
+            <div
+              className={`flex-col md:flex-row gap-3 mt-4 md:mt-0 ${
+                isEditMode ? "hidden" : "flex"
+              }`}
+            >
               <div className="join">
                 <button
                   type="button"
@@ -739,7 +786,7 @@ const CreateProblemForm = () => {
                 {isLoading ? (
                   <span className="loading loading-spinner text-white"></span>
                 ) : (
-                  <>Create Problem</>
+                  <>{isEditMode ? "Save Changes" : "Create Problem"}</>
                 )}
               </button>
             </div>
