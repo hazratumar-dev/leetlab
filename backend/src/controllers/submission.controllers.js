@@ -12,7 +12,6 @@ const getAllSubmission = asyncHandler(async (req, res) => {
     throw new ApiError(404, "submission not found");
   }
 
-
   return res
     .status(200)
     .json(new ApiResponse(200, { submission }, "fetched all submission"));
@@ -41,23 +40,23 @@ const getSubmissionsForProblem = asyncHandler(async (req, res) => {
 const getAllTheSubmissionsForProblem = asyncHandler(async (req, res) => {
   const { problemId } = req.params;
 
-  const submission = await Submission.countDocuments( problemId );
+  const [total, accepted] = await Promise.all([
+    Submission.countDocuments({ problemId }),
+    Submission.countDocuments({ problemId, status: "Accepted" }),
+  ]);
 
-  if (!submission) {
-    throw new ApiError(404, "submission not found");
-  }
+  const successRate = total ? Math.round((accepted / total) * 100) : null;
 
   return res
     .status(200)
     .json(
       new ApiResponse(
         200,
-        { count: submission },
+        { count: total, successRate },
         "fetched all submission of the problem"
       )
     );
 });
-
 
 export {
   getAllSubmission,

@@ -11,11 +11,10 @@ import {
 import { UserRoleEnum } from "../utils/constant.js";
 
 const getProblems = asyncHandler(async (req, res) => {
-
   const problems = await Problem.aggregate([
     {
       $lookup: {
-        from: "problemSolved",
+        from: "problemsolveds",
         let: { problemId: "$_id" },
         pipeline: [
           {
@@ -64,9 +63,11 @@ const createProblem = asyncHandler(async (req, res) => {
     tags,
     examples,
     constraints,
-    testcases,      // Fixed: matches frontend/Zod casing
+    testcases, // Fixed: matches frontend/Zod casing
     codeSnippets,
     referenceSolutions, // Fixed: matches frontend/Zod spelling/pluralization
+    hints,
+    editorial,
   } = req.body;
 
   if (req.user.role !== UserRoleEnum.ADMIN) {
@@ -110,9 +111,11 @@ const createProblem = asyncHandler(async (req, res) => {
     tags,
     examples,
     constraints,
-    testcases,          // Fixed property name
+    testcases, // Fixed property name
     codeSnippets,
     referenceSolutions, // Fixed property name
+    hints,
+    editorial,
     user: req.user._id,
   });
 
@@ -133,6 +136,8 @@ const updateProblem = asyncHandler(async (req, res) => {
     testcases,
     codeSnippets,
     referenceSolutions,
+    hints,
+    editorial,
   } = req.body;
 
   if (!problemId) {
@@ -163,7 +168,10 @@ const updateProblem = asyncHandler(async (req, res) => {
 
       for (let i = 0; i < results.length; i++) {
         if (results[i].status.id !== 3) {
-          throw new ApiError(400, `Testcase ${i + 1} failed for language ${language}`);
+          throw new ApiError(
+            400,
+            `Testcase ${i + 1} failed for language ${language}`
+          );
         }
       }
     }
@@ -182,6 +190,8 @@ const updateProblem = asyncHandler(async (req, res) => {
         ...(testcases && { testcases }),
         ...(codeSnippets && { codeSnippets }),
         ...(referenceSolutions && { referenceSolutions }),
+        ...(hints !== undefined && { hints }),
+        ...(editorial !== undefined && { editorial }),
       },
     },
     { new: true, runValidators: true } // also fixed: "runValidator" -> "runValidators"
@@ -193,7 +203,9 @@ const updateProblem = asyncHandler(async (req, res) => {
 
   return res
     .status(200)
-    .json(new ApiResponse(200, { updatedProblem }, "problem updated successfully"));
+    .json(
+      new ApiResponse(200, { updatedProblem }, "problem updated successfully")
+    );
 });
 
 const deleteProblemById = asyncHandler(async (req, res) => {
@@ -211,42 +223,38 @@ const deleteProblemById = asyncHandler(async (req, res) => {
 });
 
 const getSolvedProblem = asyncHandler(async (req, res) => {
-    const problems = await Problem.aggregate([
-        {
-            $lookup: {
-                from: "problemSolved",
-                localField: "_id",
-                foreignField: "problemId",
-                as: "solvedBy"
-            },
+  const problems = await Problem.aggregate([
+    {
+      $lookup: {
+        from: "problemSolved",
+        localField: "_id",
+        foreignField: "problemId",
+        as: "solvedBy",
+      },
+    },
+    {
+      $match: {
+        "solvedBy.userId": req.user._id,
+      },
+    },
+    {
+      $addFields: {
+        solvedBy: {
+          $filter: {
+            input: "$solvedBy",
+            as: "solve",
+            cond: { $eq: ["$$solved.userId", req.user._id] },
+          },
         },
-        {
-            $match: {
-                "solvedBy.userId": req.user._id
-            }
-        },
-        {
-            $addFields: {
-                solvedBy: {
-                    $filter: {
-                        input: "$solvedBy",
-                        as: "solve",
-                        cond: { $eq: ["$$solved.userId", req.user._id] }
-                    },
-                },
-            },
-        },
-    ])
+      },
+    },
+  ]);
 
-    return res
-        .status(200)
-        .json(
-            new ApiResponse(
-                200,
-                { problems },
-                "fetched solved problem successfully"
-            )
-        )
+  return res
+    .status(200)
+    .json(
+      new ApiResponse(200, { problems }, "fetched solved problem successfully")
+    );
 });
 
 export {
